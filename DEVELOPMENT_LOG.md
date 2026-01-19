@@ -210,7 +210,7 @@ Android requires a separate XML file to define "Service Meta-data". This is a se
 - **Play Store**: Documented the "20 Testers" and "Privacy Policy" requirements for a production release.
 - **Competition Logic**: Outlined the "Weekly Reset" requirement to keep the game engaging.
 
-Roadmap: From Dev Build → Friends → Play Store
+## Roadmap: From Dev Build → Friends → Play Store
 Here's the complete journey:
 
 Phase 1: Create a Shareable APK (EAS Build) 📦
@@ -286,3 +286,30 @@ Once you've completed testing:
 bash
 eas build -p android --profile production
 This creates a production-ready AAB (Android App Bundle) that you upload to the Play Store.
+
+## Google Auth Implementation Roadmap
+Here's what we need to do:
+
+Phase 1: Supabase Setup (Backend)
+Enable Google OAuth in Supabase
+Go to your Supabase dashboard
+Navigate to Authentication > Providers
+Enable Google
+Get your OAuth credentials from Google Cloud Console
+Update the Leaderboard Table
+Add a user_id column (this will be the unique ID from Google)
+Remove the username uniqueness constraint (users can have same display names, but different IDs)
+Phase 2: React Native Setup (Frontend)
+Install Dependencies
+bash
+npx expo install @supabase/supabase-js expo-auth-session expo-crypto
+Create Login Screen
+Replace the username modal with a "Sign in with Google" button
+Handle the OAuth flow
+Update Store Logic
+Store the user_id from Google
+Use user_id instead of username for syncing
+Phase 3: Testing & Polish
+Test login flow
+Handle edge cases (logout, account switching)
+Update UI to show Google profile picture
