@@ -313,3 +313,52 @@ Phase 3: Testing & Polish
 Test login flow
 Handle edge cases (logout, account switching)
 Update UI to show Google profile picture
+
+
+## What is a Callback?
+A callback function is a function that you pass as an argument to another function, and it gets called (executed) later.
+
+Simple analogy:
+
+You order food (call a function)
+You give the restaurant your phone number (pass a callback)
+When food is ready, they call you (execute the callback)
+
+---
+
+## [2026-01-23] Step 23: The Social Layer (Friends & Real-time)
+
+### Objective
+Implement a social system allowing users to search for friends, send requests, and see updates instantly.
+
+### Actions Taken
+- **Added Friends Tab**: Created `app/(tabs)/friends.tsx` and updated the layout to include a new "Friends" section.
+- **Username Search**:
+  - Implemented a search bar that queries the Supabase `leaderboard` table using the `ilike` filter for case-insensitive partial matching.
+- **Friend Request Mechanism**:
+  - **Supabase Schema**: Created a `friend_requests` table to track `sender_id`, `receiver_id`, and `status` ('pending', 'accepted', 'rejected').
+  - **Logic**: Implemented fetching for incoming requests, outgoing requests, and finalized friendships.
+  - **Two-Step Fetch**: Pivoted to a two-step process (fetching IDs first, then usernames) to bypass Supabase join relationship errors.
+
+### Why this approach?
+- **Two-Step Fetching**: We initially tried to use a SQL join (`leaderboard:sender_id`), but it failed because the database didn't have established foreign key relationships. The manual merge method is more reliable and doesn't require complex DB changes.
+- **Real-time Subscriptions**: Used `supabase.channel()` to listen for any change on the `friend_requests` table. This removes the need for "Pull to Refresh" and makes the app feel premium.
+
+### Challenges Faced
+- **Duplicate Key Error**: Encountered a React crash because some mapped items had `null` IDs. 
+  - **Fix**: Added fallback keys like `key={user.user_id || index}`.
+- **Auth Reset Redirect**: After a dev reset, the app stayed on the home screen as `Player_1`.
+  - **Fix**: Updated `HomeScreen` and `OnboardingFlow` to listen for the store's "Onboarding Status" and force a re-check of Supabase authentication.
+
+### Lessons Learned
+- **Database "Shouting"**: Real-time only works if the table is added to the `supabase_realtime` publication. SQL: `alter publication supabase_realtime add table friend_requests;`.
+- **State Reactivity**: Local states in components (like `isAuthenticated`) must be explicitly reset when the global app state (Zustand/Supabase) changes.
+
+---
+
+## What is a "Two-Step Fetch"?
+Instead of asking the database to "Join" two tables together (which requires strict relationships), we:
+1. Ask Table A for the list of IDs (e.g., "Give me all my friend requests").
+2. Ask Table B for the names of those IDs (e.g., "Give me the usernames for these 5 IDs").
+3. Merge the data in JavaScript.
+**Result**: Slower than a join, but 100% bug-proof and easier to debug.

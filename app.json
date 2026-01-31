@@ -2,6 +2,7 @@
   "expo": {
     "name": "ReelCompetitionApp",
     "slug": "ReelCompetitionApp",
+    "scheme": "reelcompetition",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",

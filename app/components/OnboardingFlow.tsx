@@ -1,6 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, Modal } from 'react-native';
 import { Trophy, Shield, Settings } from 'lucide-react-native';
+import GoogleSignInButton from './GoogleSignInButton';
+import { getCurrentUser } from '../../lib/googleAuth';
+import { useStore } from '../../store/useStore';
+
 
 interface OnboardingFlowProps {
     visible: boolean;
@@ -10,6 +14,34 @@ interface OnboardingFlowProps {
 
 export default function OnboardingFlow({ visible, onComplete, onOpenSettings }: OnboardingFlowProps) {
     const [currentStep, setCurrentStep] = useState(0);
+    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const fetchUserProfile = useStore(state => state.fetchUserProfile);
+    const setUserId = useStore(state => state.setUserId);
+
+    // Inside app/components/OnboardingFlow.tsx (around line 21)
+    useEffect(() => {
+        if (visible) {
+            setIsAuthenticated(false);
+
+            checkAuthStatus();
+        }
+    }, [visible]); // Make sure [visible] is in these brackets!
+
+    const checkAuthStatus = async () => {
+        console.log("🔍 Onboarding: Checking Auth...");
+        const user = await getCurrentUser();
+        if (user) {
+            setIsAuthenticated(true);
+            setUserId(user.id);
+            console.log("🔐 Link established: User ID saved to store:", user.id);
+
+            // Check if user has a profile in the database
+            await fetchUserProfile(user.id);
+        } else {
+            setIsAuthenticated(false);
+            console.log("👋 Onboarding: No user found, showing Sign In.");
+        }
+    };
 
     const steps = [
         {
@@ -43,59 +75,85 @@ export default function OnboardingFlow({ visible, onComplete, onOpenSettings }: 
     };
 
     return (
+
         <Modal visible={visible} animationType="slide" transparent={false}>
-            <View style={styles.container}>
-                {/* Progress Dots */}
-                <View style={styles.dotsContainer}>
-                    {steps.map((_, index) => (
-                        <View
-                            key={index}
-                            style={[
-                                styles.dot,
-                                index === currentStep && styles.activeDot,
-                            ]}
-                        />
-                    ))}
+            {!isAuthenticated ? (
+                <View style={styles.signInScreen}>
+                    <Text style={styles.title}>Welcome to Reel Competition!</Text>
+                    <Text style={styles.subtitle}>Sign in to start competing</Text>
+                    <GoogleSignInButton onSignInSuccess={checkAuthStatus} />
                 </View>
+            ) : (
+                <View style={styles.container}>
+                    {/* Progress Dots */}
+                    <View style={styles.dotsContainer}>
+                        {steps.map((_, index) => (
+                            <View
+                                key={index}
+                                style={[
+                                    styles.dot,
+                                    index === currentStep && styles.activeDot,
+                                ]}
+                            />
+                        ))}
+                    </View>
 
-                {/* Content */}
-                <View style={styles.content}>
-                    {steps[currentStep].icon}
-                    <Text style={styles.title}>{steps[currentStep].title}</Text>
-                    <Text style={styles.description}>{steps[currentStep].description}</Text>
-                </View>
+                    {/* Content */}
+                    <View style={styles.content}>
+                        {steps[currentStep].icon}
+                        <Text style={styles.title}>{steps[currentStep].title}</Text>
+                        <Text style={styles.description}>{steps[currentStep].description}</Text>
+                    </View>
 
-                {/* Buttons */}
-                {/* Buttons */}
-                <View style={styles.buttonContainer}>
-                    {currentStep === steps.length - 1 ? (
-                        // Last screen: Show both "Open Settings" and "Done"
-                        <>
-                            <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-                                <Text style={styles.nextButtonText}>Open Settings</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity style={styles.doneButton} onPress={handleSkip}>
-                                <Text style={styles.doneButtonText}>I'll Do This Later</Text>
-                            </TouchableOpacity>
-                        </>
-                    ) : (
-                        // Other screens: Show "Next" and "Skip"
-                        <>
-                            <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
-                                <Text style={styles.nextButtonText}>Next</Text>
-                            </TouchableOpacity>
-                            <TouchableOpacity onPress={handleSkip}>
-                                <Text style={styles.skipText}>Skip for now</Text>
-                            </TouchableOpacity>
-                        </>
-                    )}
+                    {/* Buttons */}
+                    {/* Buttons */}
+                    <View style={styles.buttonContainer}>
+                        {currentStep === steps.length - 1 ? (
+                            // Last screen: Show both "Open Settings" and "Done"
+                            <>
+                                <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+                                    <Text style={styles.nextButtonText}>Open Settings</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity style={styles.doneButton} onPress={handleSkip}>
+                                    <Text style={styles.doneButtonText}>I'll Do This Later</Text>
+                                </TouchableOpacity>
+                            </>
+                        ) : (
+                            // Other screens: Show "Next" and "Skip"
+                            <>
+                                <TouchableOpacity style={styles.nextButton} onPress={handleNext}>
+                                    <Text style={styles.nextButtonText}>Next</Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity onPress={handleSkip}>
+                                    <Text style={styles.skipText}>Skip for now</Text>
+                                </TouchableOpacity>
+                            </>
+                        )}
+                    </View>
                 </View>
-            </View>
+                // Show rest of onboarding (username setup, permissions, etc.)
+            )}
+
         </Modal>
     );
 }
 
 const styles = StyleSheet.create({
+    signInScreen: {
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 20,
+        backgroundColor: '#000', // Black background to match your app theme
+    },
+
+    subtitle: {
+        fontSize: 16,
+        color: '#888', // Gray text
+        marginBottom: 30,
+        textAlign: 'center',
+        paddingHorizontal: 20,
+    },
     doneButton: {
         backgroundColor: 'transparent',
         borderWidth: 1,

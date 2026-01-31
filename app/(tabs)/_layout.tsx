@@ -1,31 +1,35 @@
 import { Tabs } from 'expo-router';
-import { Home, Trophy, User } from 'lucide-react-native';
+import { Home, Trophy, User, Users } from 'lucide-react-native';
 
 export default function TabLayout() {
     return (
         <Tabs
             screenOptions={{
-                tabBarActiveTintColor: '#00FF9D', // Premium Neon Green
+                headerShown: false, // <--- Hide Default Header (Using Custom one)
+                tabBarActiveTintColor: '#00FF9D',
                 tabBarInactiveTintColor: '#888',
                 tabBarStyle: {
-                    backgroundColor: '#000', // Deep Black
+                    backgroundColor: '#000',
                     borderTopColor: '#222',
                 },
-                headerStyle: {
-                    backgroundColor: '#000',
-                },
-                headerTintColor: '#fff',
             }}
         >
             <Tabs.Screen
                 name="index"
                 options={{
-                    title: 'Counter',
-                    tabBarIcon: ({ color }) => <Home size={24} color={color} />,
+                    title: 'Profile', // <--- Renamed from "Counter"
+                    tabBarIcon: ({ color }) => <User size={24} color={color} />, // Changed icon to User
                 }}
             />
             <Tabs.Screen
-                name="competition" // This must match the filename we create next
+                name="friends"
+                options={{
+                    title: 'Friends',
+                    tabBarIcon: ({ color }) => <Users size={24} color={color} />,
+                }}
+            />
+            <Tabs.Screen
+                name="competition"
                 options={{
                     title: 'Leaderboard',
                     tabBarIcon: ({ color }) => <Trophy size={24} color={color} />,

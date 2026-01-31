@@ -1,7 +1,12 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-
+import { useEffect } from 'react';
+import { configureGoogleSignIn } from '../lib/googleAuth';
 export default function RootLayout() {
+    useEffect(() => {
+        configureGoogleSignIn();
+        console.log('✅ Google Sign-In configured');
+    }, []);
     return (
         <>
             <StatusBar style="light" />

@@ -1,2 +1,14 @@
 so i am trynna get this done while learning so, the overall idea is to make an app that tracks howmany reels the user watched, and then turning it into a weekly competition that who watched the most reels, now instead of doing anything urself, u guide me to do, i'll write the code, run the commands myself, you will just teach how and why and also document what's done what files were create and why, got it?
 
+-- WARNING: This schema is for context only and is not meant to be run.
+-- Table order and constraints may not be valid for execution.
+
+CREATE TABLE public.leaderboard (
+  id uuid NOT NULL DEFAULT uuid_generate_v4(),
+  username text NOT NULL,
+  reels_count integer DEFAULT 0,
+  last_updated timestamp with time zone DEFAULT now(),
+  user_id uuid UNIQUE,
+  CONSTRAINT leaderboard_pkey PRIMARY KEY (id),
+  CONSTRAINT leaderboard_user_id_fkey FOREIGN KEY (user_id) REFERENCES auth.users(id)
+);
